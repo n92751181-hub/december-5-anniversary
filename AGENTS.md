@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Couple names, the anniversary day and the photo list live only in `src/content/site.ts`; components read them from there. Why: a name or date changes in one place.
+- Date rules (which anniversary, countdown) live in `src/lib/anniversary.ts` with tests in `src/test/anniversary.test.ts`. Why: they must not depend on React or the clock of a component.
+- One fixed WebGL canvas (`src/components/wedding/three/StoryCanvas.tsx`) serves every 3D scene. Scroll sections claim it and write plain numbers to `three/stage.ts`; the scene reads them in `useFrame`. Why: several canvases at once stall phones, and React state in the frame loop re-renders 60 times a second.
+- Pinned scenes are a tall wrapper with a `sticky top-0 h-screen` child, scrubbed through `usePinnedProgress` (`wedding/util.ts`), not ScrollTrigger `pin`. Why: no pin spacers, so the travelling thread and Lenis keep a stable layout.
+- The `/` route is `ssr: false`. Why: the page is canvas and scroll driven end to end.
+- No post-processing passes on the canvas: it is transparent over the page. Glow is done with additive sprites.
